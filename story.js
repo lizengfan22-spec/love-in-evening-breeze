@@ -6,8 +6,13 @@ const heroWorld = document.querySelector(".hero-world");
 const paper = document.querySelector(".paper");
 const encounter = document.querySelector(".encounter");
 const finalScroll = document.querySelector(".final-scroll");
+const afterword = document.querySelector(".afterword");
 const messageDrafts = document.querySelector(".message-drafts");
 const messageReplay = document.querySelector(".message-replay");
+const truthAction = document.querySelector(".truth-action");
+const truthTrigger = document.querySelector(".truth-trigger");
+const truthPanel = document.querySelector(".truth-panel");
+const messageStatus = document.querySelector("[data-message-status]");
 const storyAudio = document.querySelector("#storyAudio");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -39,17 +44,59 @@ if (!reducedMotion && "IntersectionObserver" in window) {
 
 let messageTimers = [];
 let messagePlayed = false;
+let truthHoldTimer = 0;
 
 function clearMessageTimers() {
   messageTimers.forEach(window.clearTimeout);
   messageTimers = [];
 }
 
+function cancelTruthHold() {
+  window.clearTimeout(truthHoldTimer);
+  truthHoldTimer = 0;
+  truthTrigger?.classList.remove("is-holding");
+}
+
 function resetMessages() {
   clearMessageTimers();
-  messageDrafts?.classList.remove("truth-visible");
-  messageDrafts?.querySelectorAll(".draft").forEach((draft) => draft.classList.remove("deleted", "removed"));
-  invalidateLayout();
+  cancelTruthHold();
+  if (!messageDrafts) return;
+  messageDrafts.dataset.state = "idle";
+  messageDrafts.querySelectorAll(".draft").forEach((draft) => {
+    draft.classList.remove("deleted");
+    draft.removeAttribute("aria-hidden");
+  });
+  truthTrigger?.classList.remove("is-holding");
+  if (truthTrigger) {
+    truthTrigger.disabled = true;
+    truthTrigger.setAttribute("aria-expanded", "false");
+  }
+  truthAction?.setAttribute("aria-hidden", "true");
+  truthPanel?.setAttribute("aria-hidden", "true");
+  if (messageReplay) messageReplay.hidden = true;
+  if (messageStatus) messageStatus.textContent = "";
+}
+
+function prepareTruth() {
+  if (!messageDrafts || messageDrafts.dataset.state === "revealed") return;
+  messageDrafts.dataset.state = "ready";
+  truthTrigger?.removeAttribute("disabled");
+  truthAction?.setAttribute("aria-hidden", "false");
+  if (messageStatus) messageStatus.textContent = "三句话已经删掉。可以找回真正想说的话。";
+}
+
+function revealTruth() {
+  if (!messageDrafts || messageDrafts.dataset.state !== "ready") return;
+  cancelTruthHold();
+  messageDrafts.dataset.state = "revealed";
+  if (truthTrigger) {
+    truthTrigger.disabled = true;
+    truthTrigger.setAttribute("aria-expanded", "true");
+  }
+  truthAction?.setAttribute("aria-hidden", "true");
+  truthPanel?.setAttribute("aria-hidden", "false");
+  if (messageReplay) messageReplay.hidden = false;
+  if (messageStatus) messageStatus.textContent = "其实，我只是很想你。这一次，没有删掉。";
 }
 
 function playMessages() {
@@ -61,15 +108,14 @@ function playMessages() {
     messageTimers.push(window.setTimeout(() => {
       draft.classList.add("deleted");
       messageTimers.push(window.setTimeout(() => {
-        draft.classList.add("removed");
-        invalidateLayout();
-      }, 650));
-    }, 850 + index * 900));
+        draft.setAttribute("aria-hidden", "true");
+      }, 560));
+    }, 780 + index * 760));
   });
 
   messageTimers.push(window.setTimeout(() => {
-    messageDrafts.classList.add("truth-visible");
-  }, 850 + drafts.length * 900));
+    prepareTruth();
+  }, 780 + (drafts.length - 1) * 760 + 720));
 }
 
 if (messageDrafts && !reducedMotion && "IntersectionObserver" in window) {
@@ -83,16 +129,40 @@ if (messageDrafts && !reducedMotion && "IntersectionObserver" in window) {
 
   messageObserver.observe(messageDrafts);
 } else if (messageDrafts) {
-  messageDrafts.querySelectorAll(".draft").forEach((draft) => draft.classList.add("deleted", "removed"));
-  messageDrafts.classList.add("truth-visible");
+  resetMessages();
+  messageDrafts.querySelectorAll(".draft").forEach((draft) => {
+    draft.classList.add("deleted");
+    draft.setAttribute("aria-hidden", "true");
+  });
+  prepareTruth();
 }
 
 messageReplay?.addEventListener("click", playMessages);
 
+function startTruthHold() {
+  if (!truthTrigger || truthTrigger.disabled || messageDrafts?.dataset.state !== "ready") return;
+  cancelTruthHold();
+  truthTrigger.classList.add("is-holding");
+  truthHoldTimer = window.setTimeout(revealTruth, 650);
+}
+
+truthTrigger?.addEventListener("pointerdown", startTruthHold);
+truthTrigger?.addEventListener("pointerup", cancelTruthHold);
+truthTrigger?.addEventListener("pointercancel", cancelTruthHold);
+truthTrigger?.addEventListener("lostpointercapture", cancelTruthHold);
+truthTrigger?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") startTruthHold();
+});
+truthTrigger?.addEventListener("keyup", (event) => {
+  if (event.key === "Enter" || event.key === " ") cancelTruthHold();
+});
+truthTrigger?.addEventListener("blur", cancelTruthHold);
+truthTrigger?.addEventListener("click", revealTruth);
+
 const shardField = document.querySelector(".final-shards");
 if (shardField && !reducedMotion) {
   const fragment = document.createDocumentFragment();
-  const count = 28;
+  const count = 18;
 
   for (let index = 0; index < count; index += 1) {
     const shard = document.createElement("i");
@@ -141,7 +211,8 @@ function measureLayout() {
     hero: documentRect(hero),
     paper: documentRect(paper),
     encounter: documentRect(encounter),
-    final: documentRect(finalScroll)
+    final: documentRect(finalScroll),
+    afterword: documentRect(afterword)
   };
   needsMeasure = false;
 }
@@ -167,7 +238,8 @@ function updateScrollEffects() {
   }
 
   if (metrics.paper) {
-    const onPaper = scrollPosition >= metrics.paper.top - 72 && scrollPosition < metrics.paper.bottom - 72;
+    const onPaper = (scrollPosition >= metrics.paper.top - 72 && scrollPosition < metrics.paper.bottom - 72) ||
+      (metrics.afterword && scrollPosition >= metrics.afterword.top - 72);
     if (lastWritten.onPaper !== onPaper) {
       lastWritten.onPaper = onPaper;
       siteHeader?.classList.toggle("on-paper", onPaper);

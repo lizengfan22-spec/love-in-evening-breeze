@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171b55">
-  <meta name="description" content="一封沿着晚风生长的长信。">
-  <title>LOVE 落在晚风里 · 连续叙事版</title>
-  <link rel="stylesheet" href="styles.css?v=20260823-continuous">
+  <meta name="description" content="一封从晚风写到明天的长信。">
+  <title>LOVE 落在晚风里 · 杂志长信</title>
+  <link rel="stylesheet" href="styles.css?v=20260823-editorial">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"><i></i></div>
@@ -34,8 +34,14 @@
 
       <div class="hero-copy">
         <p class="micro-label">A LETTER CARRIED BY THE EVENING BREEZE</p>
-        <h1 id="hero-title">有幸能在这个世界<br>遇见你</h1>
-        <p class="hero-lead">有些故事不该被一页一页播放。<br>它应该像风，经过你，也把下一段轻轻带来。</p>
+        <h1 id="hero-title"><span>有幸能在这个世界</span><span>遇见你</span></h1>
+        <p class="hero-lead">那天只是一个普通的傍晚。<br>风经过你，也把我的以后轻轻带来。</p>
+      </div>
+
+      <div class="hero-film-caption" aria-hidden="true">
+        <span>傍晚六点半</span>
+        <i></i>
+        <span>故事从风里开始</span>
       </div>
 
       <a class="scroll-cue" href="#letter" aria-label="继续阅读">
@@ -44,6 +50,10 @@
     </section>
 
     <article class="paper" id="letter">
+      <div class="paper-masthead" aria-hidden="true">
+        <span>写给你的长信</span>
+        <span>VOL. 01&nbsp;&nbsp;/&nbsp;&nbsp;LATE BREEZE</span>
+      </div>
       <svg class="thread-map" viewBox="0 0 1200 4300" preserveAspectRatio="none" aria-hidden="true">
         <path class="thread-shadow" d="M1050 0 C940 220 1150 390 920 610 C710 810 330 570 210 930 C90 1290 520 1390 490 1710 C455 2080 100 2110 180 2440 C260 2780 970 2510 970 2980 C970 3330 600 3330 660 3670 C720 4010 1020 3920 910 4300" />
         <path class="thread-line" d="M1050 0 C940 220 1150 390 920 610 C710 810 330 570 210 930 C90 1290 520 1390 490 1710 C455 2080 100 2110 180 2440 C260 2780 970 2510 970 2980 C970 3330 600 3330 660 3670 C720 4010 1020 3920 910 4300" />
@@ -59,13 +69,13 @@
           <p>它掀起你的衣角，也把街灯一盏一盏吹亮。</p>
           <p>我站在人群里，第一次希望时间慢一点。可那时的我们只隔着一阵风，各自走向了不同的方向。</p>
         </div>
-        <p class="opening-quote">后来我才知道，<br>有些相遇不是开始，<br>而是时间提前写下的伏笔。</p>
+        <blockquote class="opening-quote">后来我才知道，<br>有些相遇不是开始，<br>而是时间提前写下的伏笔。</blockquote>
       </section>
 
       <section class="encounter" id="encounter" aria-labelledby="encounter-title">
         <div class="encounter-copy">
           <div class="story-beat reveal">
-            <p class="micro-label ink">THE DAYS BETWEEN</p>
+            <p class="micro-label ink">四月 / 九月 / 十二月</p>
             <h2 id="encounter-title">故事没有立刻开始</h2>
             <p>四月落成雨，九月亮起灯，十二月下了第一场雪。</p>
           </div>
@@ -74,7 +84,7 @@
             <em>有些想念，在被说出口以前，已经走了很远。</em>
           </div>
           <div class="story-beat reveal">
-            <p class="micro-label ink">THE SECOND HELLO</p>
+            <p class="micro-label ink">又一个傍晚</p>
             <h2>直到你又一次<br>站进同一束晚霞里</h2>
             <p>你抬起眼睛，所有错过忽然都有了回声。</p>
           </div>
@@ -99,7 +109,7 @@
 
       <section class="memories" id="memories" aria-labelledby="memories-title">
         <header class="section-heading reveal">
-          <p class="micro-label ink">SMALL THINGS, LONG ECHOES</p>
+          <p class="micro-label ink">一些很小的事</p>
           <h2 id="memories-title">后来，喜欢藏进了<br>许多不值一提的小事</h2>
           <p>不是轰轰烈烈的证据。只是回过神时，生活里已经到处都是你。</p>
         </header>
@@ -135,19 +145,34 @@
           <p>光标一闪一闪，替我保守一个太明显的秘密。</p>
         </div>
 
-        <div class="message-drafts" aria-live="polite">
-          <p class="draft"><span>“到家了吗？”</span><i>删掉</i></p>
-          <p class="draft"><span>“今晚的风很好。”</span><i>删掉</i></p>
-          <p class="draft"><span>“今天也很想见你。”</span><i>还是删掉</i></p>
-          <p class="message-truth">其实，我只是很想你。</p>
-          <button class="message-replay" type="button">再看一次犹豫</button>
+        <div class="message-drafts" data-state="idle">
+          <p class="draft-meta" aria-hidden="true"><span>PRIVATE DRAFTS / 03</span><time>23:47</time></p>
+          <div class="draft-list" aria-label="三句没有发出的消息">
+            <p class="draft"><span>“到家了吗？”</span><i>删掉</i></p>
+            <p class="draft"><span>“今晚的风很好。”</span><i>删掉</i></p>
+            <p class="draft"><span>“今天也很想见你。”</span><i>还是删掉</i></p>
+          </div>
+
+          <div class="truth-action" aria-hidden="true">
+            <button class="truth-trigger" type="button" aria-controls="messageTruth" aria-expanded="false" disabled>
+              <span>按住或点击，留下没发出的那句话</span>
+            </button>
+          </div>
+
+          <div class="truth-panel" id="messageTruth" aria-hidden="true">
+            <p class="message-truth">其实，我只是很想你。</p>
+            <span>这一次，没有删掉。</span>
+          </div>
+
+          <button class="message-replay" type="button" hidden>再看一次犹豫</button>
+          <p class="sr-only" data-message-status role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
       </section>
 
       <section class="together editorial-grid" aria-labelledby="together-title">
         <p class="margin-note">NO GRAND GESTURE<br>JUST US</p>
         <div class="together-title reveal">
-          <p class="micro-label ink">THE LINE BECOMES CLEAR</p>
+          <p class="micro-label ink">答案慢慢清楚</p>
           <h2 id="together-title">走近以后才发现<br>你也在向我靠近</h2>
         </div>
         <div class="together-copy prose reveal">
@@ -182,6 +207,11 @@
         <div class="final-shards" aria-hidden="true"></div>
         <div class="final-figures" aria-hidden="true"><i></i><i></i></div>
 
+        <div class="final-film-caption" aria-hidden="true">
+          <span>一封从晚风写到明天的信</span>
+          <span>FINAL SCENE</span>
+        </div>
+
         <div class="final-before">
           <p class="micro-label">ONE LAST THING</p>
           <h2 id="final-title">所以这一次<br>我想先向你走去</h2>
@@ -205,6 +235,6 @@
     </section>
   </main>
 
-  <script src="story.js?v=20260823-continuous"></script>
+  <script src="story.js?v=20260823-editorial"></script>
 </body>
 </html>
