@@ -274,7 +274,7 @@
         Math.max(masterGain.gain.value, 0.0001),
         now,
       );
-      masterGain.gain.exponentialRampToValueAtTime(0.42, now + 1.2);
+      masterGain.gain.exponentialRampToValueAtTime(0.72, now + 1.2);
       playMotif(current, 0.7);
     } else {
       soundOn = false;
