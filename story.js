@@ -8,6 +8,8 @@
   const progressBar = document.querySelector(".progress div i");
   const progressAside = document.querySelector(".progress");
   const hint = document.querySelector(".continue-hint");
+  const hintIndex = hint.querySelector(".continue-index");
+  const hintLabel = hint.querySelector(".continue-label");
   const live = document.querySelector(".sr-only");
   const soundButton = document.querySelector(".sound-toggle");
   const playButton = document.querySelector(".play-toggle");
@@ -20,6 +22,10 @@
   const finalScene = scenes.at(-1);
   const finalBefore = finalScene.querySelector(".final-before");
   const finalAfter = finalScene.querySelector(".final-after");
+  const editorialDesktop = window.matchMedia(
+    "(min-width: 901px) and (min-height: 620px)",
+  );
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const durations = [
     7600, 8200, 7600, 8200, 8200, 9500, 11000, 8000, 9200, 8200, 10500,
@@ -55,15 +61,41 @@
   let masterGain = null;
   let soundOn = false;
   let ambienceStarted = false;
+  let wheelCooldownUntil = 0;
 
   const isControl = (target) =>
     Boolean(
       target.closest("button, a, input, textarea, select, [data-no-nav]"),
     );
 
+  function createSceneCues() {
+    scenes.forEach((scene, index) => {
+      const cue = document.createElement("div");
+      const direction = document.createElement("span");
+      const number = document.createElement("b");
+      const label = document.createElement("em");
+      const title = document.createElement("small");
+      const line = document.createElement("i");
+
+      cue.className = "scene-cue";
+      cue.setAttribute("aria-hidden", "true");
+      direction.className = "scene-cue-direction";
+      number.textContent = String(index + 1).padStart(2, "0");
+      label.textContent =
+        scene.querySelector(".chapter-label")?.textContent?.trim() ?? "故事";
+      title.textContent = scene.querySelector("h1")?.textContent?.trim() ?? "";
+      cue.append(direction, number, label, title, line);
+      scene.append(cue);
+    });
+  }
+
+  createSceneCues();
+
   function setSceneAccessibility() {
     scenes.forEach((scene, index) => {
       const active = index === current;
+      if (!active && scene.contains(document.activeElement))
+        soundButton.focus({ preventScroll: true });
       scene.classList.toggle("is-active", active);
       scene.setAttribute("aria-hidden", String(!active));
       scene.inert = !active;
@@ -108,6 +140,13 @@
     previousButton.disabled = !started || current === 0 || finished;
     nextButton.disabled = !started || current === scenes.length - 1 || finished;
     hint.classList.toggle("hidden", current === scenes.length - 1);
+    if (current < scenes.length - 1) {
+      const nextScene = scenes[current + 1];
+      hintIndex.textContent = String(current + 2).padStart(2, "0");
+      hintLabel.textContent =
+        nextScene.querySelector(".chapter-label")?.textContent?.trim() ??
+        "下一幕";
+    }
     updateStatus();
 
     if (announce) {
@@ -154,29 +193,103 @@
     goTo(current + direction, source);
   }
 
-  function goTo(target, source = "manual") {
+  const wait = (duration) =>
+    new Promise((resolve) => window.setTimeout(resolve, duration));
+
+  function waitForStackTransition() {
+    if (reducedMotion.matches) return wait(20);
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(fallback);
+        stack.removeEventListener("transitionend", onTransitionEnd);
+        stack.removeEventListener("transitioncancel", onTransitionEnd);
+        resolve();
+      };
+      const onTransitionEnd = (event) => {
+        if (event.target === stack && event.propertyName === "transform")
+          finish();
+      };
+      const fallback = window.setTimeout(finish, 1420);
+      stack.addEventListener("transitionend", onTransitionEnd);
+      stack.addEventListener("transitioncancel", onTransitionEnd);
+    });
+  }
+
+  function clearTransitionRoles(outgoing, incoming) {
+    outgoing.classList.remove("is-outgoing");
+    incoming.classList.remove("is-incoming");
+    shell.classList.remove("is-transitioning");
+    shell.removeAttribute("data-direction");
+    shell.removeAttribute("data-phase");
+  }
+
+  async function goTo(target, source = "manual") {
     if (!started || transitioning || finished) return;
     const next = Math.max(0, Math.min(scenes.length - 1, target));
     if (next === current) return;
 
     clearStoryTimer();
+    stopMessageCycle();
     transitioning = true;
     shell.classList.add("is-transitioning");
-    current = next;
-    render();
-    playMotif(current, source === "autoplay" ? 0.78 : 1);
-    schedule();
 
-    const transitionDuration = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches
-      ? 30
-      : 930;
-    window.clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(() => {
-      transitioning = false;
-      shell.classList.remove("is-transitioning");
-    }, transitionDuration);
+    if (!editorialDesktop.matches) {
+      current = next;
+      render();
+      playMotif(current, source === "autoplay" ? 0.78 : 1);
+      schedule();
+
+      const transitionDuration = reducedMotion.matches ? 30 : 930;
+      window.clearTimeout(transitionTimer);
+      transitionTimer = window.setTimeout(() => {
+        transitioning = false;
+        shell.classList.remove("is-transitioning");
+      }, transitionDuration);
+      return;
+    }
+
+    const from = current;
+    const outgoing = scenes[from];
+    const incoming = scenes[next];
+    const direction = next > from ? "forward" : "backward";
+    const isJump = Math.abs(next - from) > 1;
+
+    shell.dataset.direction = direction;
+    shell.dataset.phase = "prepare";
+    incoming.classList.remove("has-transitioned-in");
+    outgoing.classList.add("is-outgoing");
+    incoming.classList.add("is-incoming");
+
+    await wait(reducedMotion.matches ? 0 : source === "autoplay" ? 220 : 180);
+
+    if (isJump) {
+      shell.dataset.phase = "jump";
+      void stack.offsetHeight;
+      stack.style.setProperty("--scene-index", String(next));
+      current = next;
+      render();
+      playMotif(current, source === "autoplay" ? 0.78 : 1);
+      await wait(reducedMotion.matches ? 0 : 80);
+    } else {
+      shell.dataset.phase = "move";
+      stack.style.setProperty("--scene-index", String(next));
+      playMotif(next, source === "autoplay" ? 0.78 : 1);
+      await waitForStackTransition();
+      incoming.classList.add("has-transitioned-in");
+      current = next;
+      render();
+    }
+
+    shell.dataset.phase = "settle";
+    await wait(reducedMotion.matches ? 0 : 120);
+    clearTransitionRoles(outgoing, incoming);
+    transitioning = false;
+    wheelCooldownUntil = performance.now() + 260;
+    schedule();
   }
 
   async function createAudio() {
@@ -321,7 +434,8 @@
   }
 
   function togglePause() {
-    if (!started || current === scenes.length - 1 || finished) return;
+    if (!started || transitioning || current === scenes.length - 1 || finished)
+      return;
     paused = !paused;
     if (paused) {
       clearStoryTimer();
@@ -534,20 +648,22 @@
   previousButton.addEventListener("click", () => move(-1));
   nextButton.addEventListener("click", () => move(1));
 
-  finalScene.querySelector(".replay-button").addEventListener("click", () => {
-    paused = false;
-    resetStoryState();
-    current = 0;
-    render();
-    playMotif(0, 0.65);
-    schedule();
-  });
+  finalScene
+    .querySelector(".replay-button")
+    .addEventListener("click", async () => {
+      paused = false;
+      finished = false;
+      shell.classList.remove("is-finished");
+      await goTo(0, "replay");
+      resetStoryState();
+    });
 
   window.addEventListener(
     "wheel",
     (event) => {
       if (!started || finished || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
+      if (performance.now() < wheelCooldownUntil) return;
       wheelTotal += event.deltaY;
       window.clearTimeout(wheelReset);
       wheelReset = window.setTimeout(() => {
@@ -570,6 +686,19 @@
     if (
       editing ||
       (isControl(event.target) && [" ", "Enter"].includes(event.key))
+    )
+      return;
+    if (
+      event.repeat &&
+      [
+        "ArrowDown",
+        "ArrowRight",
+        "PageDown",
+        " ",
+        "ArrowUp",
+        "ArrowLeft",
+        "PageUp",
+      ].includes(event.key)
     )
       return;
     if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) {
@@ -642,7 +771,7 @@
   window.addEventListener(
     "pointermove",
     (event) => {
-      if (!started || event.pointerType === "touch") return;
+      if (!started || transitioning || event.pointerType === "touch") return;
       const x = (event.clientX / window.innerWidth - 0.5) * -8;
       const y = (event.clientY / window.innerHeight - 0.5) * -6;
       shell.style.setProperty("--parallax-x", `${x}px`);
