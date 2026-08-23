@@ -1,1670 +1,210 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#090b18" />
-    <title>去见明天｜一封写给你的情书</title>
-    <meta
-      name="description"
-      content="借我一百秒，讲一个关于相遇、错过、靠近与所有明天的故事。"
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:title" content="去见明天｜一封写给你的情书" />
-    <meta
-      property="og:description"
-      content="借我一百秒，讲一个关于你的故事。"
-    />
-    <meta
-      property="og:url"
-      content="https://lizengfan22-spec.github.io/love-in-evening-breeze/"
-    />
-    <meta
-      property="og:image"
-      content="https://lizengfan22-spec.github.io/love-in-evening-breeze/assets/og.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="canonical"
-      href="https://lizengfan22-spec.github.io/love-in-evening-breeze/"
-    />
-    <link
-      rel="preload"
-      href="assets/embrace-finale.webp"
-      as="image"
-      type="image/webp"
-    />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='58'%3E%E2%99%A5%3C/text%3E%3C/svg%3E"
-    />
-    <style>
-      :root {
-        --ink: #fff9f2;
-        --muted: rgba(255, 249, 242, 0.62);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #090b18;
-      }
-      body {
-        color: var(--ink);
-        font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
-      }
-      button {
-        font: inherit;
-      }
-      .story-shell {
-        position: relative;
-        width: 100vw;
-        height: 100svh;
-        overflow: hidden;
-        cursor: pointer;
-        background: #090b18;
-      }
-      .scene-stack {
-        position: absolute;
-        inset: 0;
-        transition: transform 1s cubic-bezier(0.65, 0, 0.2, 1);
-        will-change: transform;
-      }
-      .scene {
-        position: relative;
-        width: 100%;
-        height: 100svh;
-        overflow: hidden;
-        isolation: isolate;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: clamp(28px, 6vw, 96px);
-      }
-      .scene:before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -3;
-        background:
-          radial-gradient(
-            circle at 50% 50%,
-            rgba(255, 255, 255, 0.04),
-            transparent 48%
-          ),
-          linear-gradient(140deg, #090b18, #181229 55%, #2a172a);
-      }
-      .tone-violet:before {
-        background:
-          radial-gradient(circle at 53% 48%, #6b4052 0, transparent 34%),
-          linear-gradient(145deg, #101328, #34213b 62%, #b46262);
-      }
-      .tone-rain:before {
-        background:
-          radial-gradient(
-            circle at 48% 54%,
-            rgba(142, 164, 186, 0.2),
-            transparent 38%
-          ),
-          linear-gradient(135deg, #0b1421, #273342 55%, #4c5561);
-      }
-      .tone-blue:before {
-        background: linear-gradient(115deg, #08101f, #16233a 50%, #53445d);
-      }
-      .tone-sunset:before {
-        background:
-          radial-gradient(circle at 50% 60%, #d79072 0, transparent 28%),
-          linear-gradient(145deg, #171a36, #633e55 60%, #d38368);
-      }
-      .tone-peach:before {
-        background:
-          radial-gradient(circle at 50% 52%, #d6857a 0, transparent 34%),
-          linear-gradient(145deg, #331c32, #8e4c5a 62%, #e0a27e);
-      }
-      .tone-hush:before {
-        background:
-          radial-gradient(circle at 50% 50%, #4b3041 0, transparent 35%),
-          linear-gradient(145deg, #100f1d, #241827 65%, #473243);
-      }
-      .tone-rose:before {
-        background:
-          radial-gradient(circle at 50% 50%, #c86976 0, transparent 28%),
-          linear-gradient(145deg, #251329, #653144 65%, #db7f75);
-      }
-      .tone-orbit:before {
-        background:
-          radial-gradient(ellipse at 50% 88%, #c97564 0, transparent 34%),
-          linear-gradient(#10172c, #3e3047 64%, #b35f5b);
-      }
-      .tone-gold:before {
-        background:
-          radial-gradient(circle at 68% 70%, #e5ad72 0, transparent 32%),
-          linear-gradient(145deg, #24203a, #75505b 60%, #d08b66);
-      }
-      .tone-future:before {
-        background: linear-gradient(125deg, #15172c, #50344c 48%, #d27c67);
-      }
-      .tone-dawn:before {
-        background: linear-gradient(#7e7188, #d6937e 58%, #f1be87);
-      }
-      .noise {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
-        pointer-events: none;
-        opacity: 0.13;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.46'/%3E%3C/svg%3E");
-        mix-blend-mode: soft-light;
-      }
-      .site-header {
-        position: fixed;
-        z-index: 40;
-        top: 0;
-        left: 0;
-        right: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 25px clamp(24px, 4vw, 64px);
-        pointer-events: none;
-      }
-      .brand {
-        font-size: 13px;
-        letter-spacing: 0.32em;
-        font-weight: 600;
-      }
-      .sound-toggle {
-        pointer-events: auto;
-        border: 0;
-        background: rgba(255, 255, 255, 0.06);
-        color: rgba(255, 255, 255, 0.72);
-        height: 34px;
-        padding: 0 14px;
-        border-radius: 99px;
-        display: flex;
-        gap: 9px;
-        align-items: center;
-        font-family: system-ui, sans-serif;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        cursor: pointer;
-        backdrop-filter: blur(12px);
-      }
-      .sound-toggle i {
-        width: 7px;
-        height: 7px;
-        border: 1px solid currentColor;
-        border-radius: 50%;
-      }
-      .sound-toggle i.sound-on {
-        background: #ffd4b4;
-        box-shadow: 0 0 10px #ffd4b4;
-        border-color: transparent;
-        animation: pulse 1.8s infinite;
-      }
-      .scene-content {
-        z-index: 5;
-        text-align: center;
-        width: min(900px, 88vw);
-        transform: translateY(24px);
-        opacity: 0;
-        transition:
-          opacity 0.8s 0.3s,
-          transform 1s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-        text-shadow: 0 2px 28px rgba(0, 0, 0, 0.28);
-      }
-      .is-active .scene-content {
-        transform: translateY(0);
-        opacity: 1;
-      }
-      .eyebrow {
-        margin: 0 0 clamp(22px, 3.5vw, 44px);
-        color: rgba(255, 255, 255, 0.57);
-        font:
-          500 10px/1 system-ui,
-          sans-serif;
-        letter-spacing: 0.28em;
-      }
-      .eyebrow span {
-        margin-right: 18px;
-        color: #ffc6ae;
-      }
-      .scene h1 {
-        margin: 0;
-        font-weight: 500;
-        letter-spacing: 0.035em;
-        font-size: clamp(34px, 5.7vw, 82px);
-        line-height: 1.18;
-        text-wrap: balance;
-      }
-      .copy {
-        margin-top: clamp(25px, 3.2vw, 42px);
-        color: var(--muted);
-        font-size: clamp(14px, 1.45vw, 21px);
-        line-height: 1.95;
-        letter-spacing: 0.13em;
-      }
-      .copy p {
-        margin: 0;
-      }
-      .chapter-label {
-        position: absolute;
-        left: clamp(24px, 4vw, 64px);
-        bottom: 28px;
-        z-index: 4;
-        font-size: 11px;
-        letter-spacing: 0.42em;
-        color: rgba(255, 255, 255, 0.42);
-        writing-mode: vertical-rl;
-      }
-      .visual {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-      }
-      .planet-glow {
-        position: absolute;
-        width: 58vw;
-        height: 58vw;
-        left: 50%;
-        top: 60%;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        background: radial-gradient(
-          circle,
-          rgba(226, 149, 148, 0.17),
-          transparent 62%
-        );
-        filter: blur(16px);
-      }
-      .ellipse {
-        position: absolute;
-        width: 86vw;
-        height: 42vw;
-        left: 50%;
-        top: 51%;
-        border: 1px solid rgba(255, 205, 190, 0.2);
-        border-radius: 50%;
-        transform: translate(-50%, -50%) rotate(-9deg);
-      }
-      .ellipse-b {
-        width: 64vw;
-        height: 31vw;
-        transform: translate(-50%, -50%) rotate(18deg);
-        border-color: rgba(183, 200, 255, 0.12);
-      }
-      .ellipse i {
-        position: absolute;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #ffd5bf;
-        box-shadow: 0 0 28px 7px rgba(255, 177, 154, 0.54);
-        top: 46%;
-        opacity: 0;
-      }
-      .ellipse i:first-child {
-        left: 7%;
-      }
-      .ellipse i:last-child {
-        right: 7%;
-      }
-      .is-active .ellipse i {
-        animation: appearDot 1.1s 0.8s forwards;
-      }
-      .street-perspective {
-        position: absolute;
-        left: 50%;
-        bottom: -18vh;
-        width: 74vw;
-        height: 85vh;
-        transform: translateX(-50%) perspective(700px) rotateX(66deg);
-        border-left: 1px solid rgba(255, 255, 255, 0.16);
-        border-right: 1px solid rgba(255, 255, 255, 0.16);
-        background: repeating-linear-gradient(
-          90deg,
-          transparent 0 13%,
-          rgba(255, 255, 255, 0.04) 13% 13.3%
-        );
-      }
-      .street-lamps {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        opacity: 0.6;
-      }
-      .street-lamps i {
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #ffd6ae;
-        box-shadow: 0 0 35px 14px rgba(255, 180, 121, 0.45);
-      }
-      .traveler,
-      .miss-dot,
-      .reunion-dot,
-      .walker-light {
-        position: absolute;
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        top: 61%;
-        background: #ffe1cc;
-        box-shadow: 0 0 30px 9px rgba(255, 187, 154, 0.48);
-      }
-      .traveler-left {
-        left: 24%;
-      }
-      .traveler-right {
-        right: 24%;
-      }
-      .is-active .traveler-left {
-        animation: meetLeft 2.5s 0.4s forwards ease-out;
-      }
-      .is-active .traveler-right {
-        animation: meetRight 2.5s 0.4s forwards ease-out;
-      }
-      .time-stamp {
-        position: absolute;
-        right: 8vw;
-        bottom: 13vh;
-        font:
-          700 clamp(56px, 10vw, 150px) / 1 system-ui,
-          sans-serif;
-        color: rgba(255, 255, 255, 0.055);
-        letter-spacing: -0.06em;
-      }
-      .crosswalk {
-        position: absolute;
-        left: 50%;
-        bottom: -12vh;
-        width: 62vw;
-        height: 77vh;
-        display: flex;
-        gap: 5%;
-        transform: translateX(-50%) perspective(800px) rotateX(65deg);
-      }
-      .crosswalk i {
-        flex: 1;
-        background: rgba(255, 255, 255, 0.095);
-      }
-      .passing-light {
-        position: absolute;
-        left: -35%;
-        top: 45%;
-        width: 30%;
-        height: 8%;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          rgba(238, 244, 255, 0.78),
-          transparent
-        );
-        filter: blur(13px);
-      }
-      .is-active .passing-light {
-        animation: pass 1.25s 0.85s both;
-      }
-      .miss-dot {
-        top: 54%;
-      }
-      .dot-left {
-        left: 37%;
-      }
-      .dot-right {
-        right: 37%;
-      }
-      .is-active .dot-left {
-        animation: missLeft 2.2s 0.35s both;
-      }
-      .is-active .dot-right {
-        animation: missRight 2.2s 0.35s both;
-      }
-      .date-track {
-        position: absolute;
-        left: 10vw;
-        right: 10vw;
-        top: 24%;
-        display: flex;
-        justify-content: space-between;
-        color: rgba(255, 255, 255, 0.1);
-        font:
-          800 clamp(30px, 8vw, 110px) / 1 system-ui,
-          sans-serif;
-      }
-      .window-reflection {
-        position: absolute;
-        inset: 14% 18%;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 48% 48% 8% 8%;
-        transform: skewX(-7deg);
-        box-shadow: inset 0 0 70px rgba(165, 189, 255, 0.06);
-      }
-      .distant-lights {
-        position: absolute;
-        left: 6%;
-        right: 6%;
-        bottom: 17%;
-        display: flex;
-        justify-content: space-around;
-      }
-      .distant-lights i {
-        width: 3px;
-        height: 3px;
-        background: #ffd09f;
-        border-radius: 50%;
-        box-shadow: 0 0 20px 8px rgba(255, 170, 100, 0.2);
-      }
-      .memory-ring {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 31vw;
-        height: 31vw;
-        max-width: 480px;
-        max-height: 480px;
-        border: 1px solid rgba(255, 225, 200, 0.18);
-        border-radius: 50%;
-        transform: translate(-50%, -50%) scale(0.6);
-        opacity: 0;
-      }
-      .ring-two {
-        width: 45vw;
-        height: 45vw;
-        max-width: 700px;
-        max-height: 700px;
-      }
-      .is-active .memory-ring {
-        animation: ring 2.3s 0.35s forwards;
-      }
-      .is-active .ring-two {
-        animation-delay: 0.8s;
-      }
-      .reunion-dot {
-        top: 50%;
-      }
-      .reunion-left {
-        left: 24%;
-      }
-      .reunion-right {
-        right: 24%;
-      }
-      .is-active .reunion-left {
-        animation: reunionLeft 2.2s 0.5s forwards;
-      }
-      .is-active .reunion-right {
-        animation: reunionRight 2.2s 0.5s forwards;
-      }
-      .reunion-flare {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 1px;
-        height: 1px;
-        border-radius: 50%;
-        box-shadow: 0 0 90px 45px rgba(255, 202, 166, 0);
-      }
-      .is-active .reunion-flare {
-        animation: flare 1.8s 1.8s forwards;
-      }
-      .fragment-card {
-        position: absolute;
-        width: clamp(130px, 16vw, 220px);
-        aspect-ratio: 1.35;
-        border: 1px solid rgba(255, 255, 255, 0.17);
-        background: rgba(255, 255, 255, 0.055);
-        backdrop-filter: blur(10px);
-        border-radius: 4px;
-        padding: 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        opacity: 0;
-        transform: translateY(25px) rotate(var(--r));
-      }
-      .fragment-card small {
-        font:
-          10px system-ui,
-          sans-serif;
-        letter-spacing: 0.18em;
-        color: rgba(255, 255, 255, 0.42);
-      }
-      .fragment-card b {
-        font-weight: 500;
-        font-size: clamp(22px, 3vw, 40px);
-        color: rgba(255, 255, 255, 0.76);
-      }
-      .c1 {
-        left: 7%;
-        top: 22%;
-        --r: -8deg;
-      }
-      .c2 {
-        right: 8%;
-        top: 18%;
-        --r: 7deg;
-      }
-      .c3 {
-        left: 12%;
-        bottom: 14%;
-        --r: 5deg;
-      }
-      .c4 {
-        right: 11%;
-        bottom: 13%;
-        --r: -6deg;
-      }
-      .is-active .fragment-card {
-        animation: cardIn 0.8s forwards;
-      }
-      .is-active .c2 {
-        animation-delay: 0.18s;
-      }
-      .is-active .c3 {
-        animation-delay: 0.36s;
-      }
-      .is-active .c4 {
-        animation-delay: 0.54s;
-      }
-      .phone-line {
-        position: absolute;
-        left: 50%;
-        top: 32%;
-        transform: translateX(-50%);
-        width: min(420px, 72vw);
-        padding: 17px 20px;
-        border: 1px solid rgba(255, 255, 255, 0.13);
-        background: rgba(0, 0, 0, 0.09);
-        border-radius: 15px;
-        color: rgba(255, 255, 255, 0.56);
-        font-size: 14px;
-        letter-spacing: 0.08em;
-      }
-      .phone-line i {
-        display: inline-block;
-        width: 1px;
-        height: 1em;
-        background: #f3b3a6;
-        margin-left: 4px;
-        vertical-align: -2px;
-        animation: blink 0.75s infinite;
-      }
-      .unsent {
-        position: absolute;
-        left: 50%;
-        top: calc(32% + 70px);
-        transform: translateX(-50%);
-        font:
-          10px system-ui,
-          sans-serif;
-        letter-spacing: 0.3em;
-        color: rgba(255, 255, 255, 0.25);
-      }
-      .is-active .phone-line span {
-        animation: deleteText 2.8s 1s forwards;
-      }
-      .cursor-blink {
-        position: absolute;
-        left: 50%;
-        top: 23%;
-        width: 1px;
-        height: 54vh;
-        background: linear-gradient(
-          transparent,
-          rgba(255, 255, 255, 0.12),
-          transparent
-        );
-      }
-      .answer svg {
-        position: absolute;
-        inset: 12% 8%;
-        width: 84%;
-        height: 76%;
-      }
-      .answer path {
-        fill: none;
-        stroke: rgba(255, 216, 194, 0.23);
-        stroke-width: 1.3;
-        stroke-dasharray: 1200;
-        stroke-dashoffset: 1200;
-      }
-      .is-active .answer path {
-        animation: draw 2.7s 0.35s forwards;
-      }
-      .answer i {
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #ffd1b9;
-        left: calc(8% + var(--n) * 10.3%);
-        top: calc(70% - var(--n) * 5.2%);
-        box-shadow: 0 0 15px #ef9d8c;
-        opacity: 0;
-      }
-      .is-active .answer i {
-        animation: appearDot 0.4s calc(0.35s + var(--n) * 0.18s) forwards;
-      }
-      .earth-curve {
-        position: absolute;
-        width: 135vw;
-        height: 69vw;
-        left: 50%;
-        top: 67%;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        border-top: 1.5px solid rgba(255, 216, 194, 0.44);
-        box-shadow: 0 -30px 100px rgba(225, 121, 102, 0.09);
-      }
-      .walker-light {
-        top: 59%;
-      }
-      .w-left {
-        left: 10%;
-      }
-      .w-right {
-        right: 10%;
-      }
-      .is-active .w-left {
-        animation: walkLeft 3s 0.35s forwards cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      .is-active .w-right {
-        animation: walkRight 3s 0.35s forwards cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      .wind-stream {
-        position: absolute;
-        width: 26vw;
-        height: 1px;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          rgba(255, 255, 255, 0.18),
-          transparent
-        );
-        left: -30%;
-        transform: rotate(-8deg);
-      }
-      .s1 {
-        top: 31%;
-      }
-      .s2 {
-        top: 44%;
-        animation-delay: 0.3s !important;
-      }
-      .s3 {
-        top: 69%;
-        animation-delay: 0.6s !important;
-      }
-      .is-active .wind-stream {
-        animation: wind 2.4s 0.4s infinite;
-      }
-      .parallel svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      .parallel path {
-        fill: none;
-        stroke-width: 1.3;
-        stroke-dasharray: 1600;
-        stroke-dashoffset: 1600;
-      }
-      .parallel-one {
-        stroke: #ffd4b5;
-      }
-      .parallel-two {
-        stroke: rgba(255, 255, 255, 0.55);
-      }
-      .is-active .parallel path {
-        animation: draw 3s 0.3s forwards;
-      }
-      .gold-horizon {
-        position: absolute;
-        left: 50%;
-        bottom: -15vw;
-        width: 78vw;
-        height: 38vw;
-        transform: translateX(-50%);
-        border-radius: 50%;
-        background: radial-gradient(
-          circle,
-          #ebb276 0,
-          rgba(214, 125, 102, 0.16) 38%,
-          transparent 70%
-        );
-        filter: blur(14px);
-      }
-      .future-cards {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        padding: 13vh 8vw;
-        opacity: 0.64;
-      }
-      .future-card {
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        min-height: 33vh;
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        overflow: hidden;
-        position: relative;
-        transform: scale(0.96);
-        opacity: 0;
-      }
-      .future-card:before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          150deg,
-          transparent,
-          rgba(255, 255, 255, 0.11)
-        );
-      }
-      .future-card span {
-        font-size: 10px;
-        letter-spacing: 0.25em;
-        color: rgba(255, 255, 255, 0.48);
-      }
-      .future-card b {
-        font-size: clamp(30px, 5vw, 68px);
-        font-weight: 400;
-        letter-spacing: 0.12em;
-      }
-      .tower {
-        background: linear-gradient(145deg, #15182e, #5b3a52);
-      }
-      .breeze {
-        background: linear-gradient(145deg, #683e53, #cf826e);
-      }
-      .snow {
-        background: linear-gradient(145deg, #566076, #a8959d);
-      }
-      .seaside {
-        background: linear-gradient(145deg, #28405a, #c88671);
-      }
-      .is-active .future-card {
-        animation: futureIn 0.9s forwards;
-      }
-      .is-active .breeze {
-        animation-delay: 0.15s;
-      }
-      .is-active .snow {
-        animation-delay: 0.3s;
-      }
-      .is-active .seaside {
-        animation-delay: 0.45s;
-      }
-      .embrace-image {
-        position: absolute;
-        inset: -3%;
-        background-image:
-          linear-gradient(
-            180deg,
-            rgba(20, 15, 31, 0.18),
-            rgba(58, 28, 38, 0.28)
-          ),
-          url("assets/embrace-finale.webp");
-        background-size: cover;
-        background-position: center;
-        filter: blur(2.3px) saturate(0.83);
-        transform: scale(1.04);
-        opacity: 0.72;
-      }
-      .final-haze {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          circle at 50% 45%,
-          rgba(255, 232, 211, 0.12),
-          rgba(25, 12, 30, 0.46) 72%
-        );
-      }
-      .sunrise {
-        position: absolute;
-        left: 50%;
-        bottom: 3%;
-        width: 1px;
-        height: 1px;
-        border-radius: 50%;
-        box-shadow: 0 0 160px 80px rgba(255, 189, 133, 0.25);
-      }
-      .tone-dawn .scene-content {
-        width: min(980px, 92vw);
-      }
-      .tone-dawn h1 {
-        font-size: clamp(42px, 7vw, 102px);
-      }
-      .tone-dawn .copy {
-        color: rgba(255, 255, 255, 0.82);
-        font-size: clamp(16px, 1.7vw, 24px);
-      }
-      .progress {
-        position: fixed;
-        right: clamp(20px, 3vw, 48px);
-        top: 50%;
-        z-index: 40;
-        transform: translateY(-50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        font:
-          9px system-ui,
-          sans-serif;
-        letter-spacing: 0.14em;
-        color: rgba(255, 255, 255, 0.45);
-      }
-      .progress div {
-        width: 1px;
-        height: 86px;
-        background: rgba(255, 255, 255, 0.15);
-        position: relative;
-      }
-      .progress div i {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 1px;
-        background: #ffd0b7;
-        transition: height 1s cubic-bezier(0.65, 0, 0.2, 1);
-      }
-      .continue-hint {
-        position: fixed;
-        z-index: 40;
-        bottom: 25px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        color: rgba(255, 255, 255, 0.4);
-        font:
-          10px system-ui,
-          sans-serif;
-        letter-spacing: 0.2em;
-        transition: opacity 0.5s;
-      }
-      .continue-hint i {
-        width: 26px;
-        height: 1px;
-        background: currentColor;
-        position: relative;
-        overflow: hidden;
-      }
-      .continue-hint i:after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: #fff;
-        transform: translateX(-100%);
-        animation: hint 2s infinite;
-      }
-      .continue-hint.hidden {
-        opacity: 0;
-      }
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-      @keyframes appearDot {
-        to {
-          opacity: 1;
-        }
-      }
-      @keyframes pulse {
-        50% {
-          opacity: 0.45;
-        }
-      }
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-      @keyframes hint {
-        to {
-          transform: translateX(100%);
-        }
-      }
-      @keyframes meetLeft {
-        to {
-          left: 48.5%;
-        }
-      }
-      @keyframes meetRight {
-        to {
-          right: 48.5%;
-        }
-      }
-      @keyframes pass {
-        0% {
-          left: -35%;
-          opacity: 0;
-        }
-        25% {
-          opacity: 1;
-        }
-        100% {
-          left: 105%;
-          opacity: 0;
-        }
-      }
-      @keyframes missLeft {
-        0% {
-          left: 27%;
-        }
-        55% {
-          left: 48%;
-        }
-        100% {
-          left: 60%;
-        }
-      }
-      @keyframes missRight {
-        0% {
-          right: 27%;
-        }
-        55% {
-          right: 48%;
-        }
-        100% {
-          right: 60%;
-        }
-      }
-      @keyframes ring {
-        0% {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(0.6);
-        }
-        50% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(1.1);
-        }
-      }
-      @keyframes reunionLeft {
-        to {
-          left: 49%;
-        }
-      }
-      @keyframes reunionRight {
-        to {
-          right: 49%;
-        }
-      }
-      @keyframes flare {
-        50% {
-          box-shadow: 0 0 130px 65px rgba(255, 202, 166, 0.45);
-        }
-        100% {
-          box-shadow: 0 0 90px 45px rgba(255, 202, 166, 0.1);
-        }
-      }
-      @keyframes cardIn {
-        to {
-          opacity: 0.72;
-          transform: translateY(0) rotate(var(--r));
-        }
-      }
-      @keyframes deleteText {
-        70% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0.08;
-          filter: blur(5px);
-        }
-      }
-      @keyframes draw {
-        to {
-          stroke-dashoffset: 0;
-        }
-      }
-      @keyframes walkLeft {
-        to {
-          left: 49%;
-        }
-      }
-      @keyframes walkRight {
-        to {
-          right: 49%;
-        }
-      }
-      @keyframes wind {
-        from {
-          left: -30%;
-          opacity: 0;
-        }
-        30% {
-          opacity: 1;
-        }
-        to {
-          left: 110%;
-          opacity: 0;
-        }
-      }
-      @keyframes futureIn {
-        to {
-          opacity: 0.72;
-          transform: scale(1);
-        }
-      }
-      @media (max-width: 700px) {
-        .site-header {
-          padding: 20px;
-        }
-        .brand {
-          font-size: 11px;
-        }
-        .sound-toggle {
-          padding: 0 11px;
-        }
-        .scene {
-          padding: 25px 24px 80px;
-        }
-        .scene-content {
-          width: 88vw;
-        }
-        .scene h1 {
-          font-size: clamp(31px, 9vw, 48px);
-          line-height: 1.32;
-        }
-        .copy {
-          font-size: 13px;
-          line-height: 1.9;
-          letter-spacing: 0.06em;
-        }
-        .eyebrow {
-          letter-spacing: 0.18em;
-        }
-        .progress {
-          right: 14px;
-        }
-        .chapter-label {
-          left: 18px;
-          bottom: 58px;
-        }
-        .ellipse {
-          width: 120vw;
-          height: 72vw;
-        }
-        .future-cards {
-          padding: 13vh 4vw;
-          gap: 7px;
-        }
-        .future-card {
-          min-height: 34vh;
-          padding: 14px;
-        }
-        .future-card b {
-          font-size: 28px;
-        }
-        .fragment-card {
-          width: 110px;
-          padding: 12px;
-        }
-        .fragment-card b {
-          font-size: 24px;
-        }
-        .c1 {
-          left: 3%;
-          top: 17%;
-        }
-        .c2 {
-          right: 3%;
-          top: 15%;
-        }
-        .c3 {
-          left: 5%;
-          bottom: 12%;
-        }
-        .c4 {
-          right: 4%;
-          bottom: 11%;
-        }
-        .embrace-image {
-          background-position: center 45%;
-        }
-        .continue-hint span {
-          display: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .scene-stack,
-        .scene-content {
-          transition-duration: 0.01ms;
-        }
-        .visual * {
-          animation-duration: 0.01ms !important;
-          animation-delay: 0s !important;
-        }
-        .continue-hint i:after {
-          animation: none;
-        }
-      }
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b55">
+  <meta name="description" content="一封沿着晚风生长的长信。">
+  <title>LOVE 落在晚风里 · 连续叙事版</title>
+  <link rel="stylesheet" href="styles.css?v=20260823-continuous">
+</head>
+<body>
+  <div class="page-progress" aria-hidden="true"><i></i></div>
 
-      .embrace-image {
-        background-image:
-          linear-gradient(
-            180deg,
-            rgba(20, 15, 31, 0.18),
-            rgba(58, 28, 38, 0.28)
-          ),
-          url("assets/embrace-finale.webp");
-      }
-    </style>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <main class="story-shell is-gated">
-      <section class="entry-gate" aria-labelledby="entry-title">
-        <div class="gate-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="gate-content">
-          <p class="gate-kicker">A LOVE STORY · 约 100 秒</p>
-          <h1 id="entry-title">借我一百秒</h1>
-          <p>讲一个关于你的故事</p>
-          <div class="gate-actions" data-no-nav>
-            <button class="enter-button enter-with-sound" type="button">
-              <span>戴上耳机进入</span><small>开启声音 · 自动播放</small>
-            </button>
-            <button class="enter-button enter-silent" type="button">
-              <span>静音进入</span><small>稍后也可以开启声音</small>
-            </button>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="回到开头">LOVE / LATE BREEZE</a>
+    <a class="end-link" href="#tomorrow">写到以后 <span aria-hidden="true">↘</span></a>
+  </header>
+
+  <!-- 后续音乐接口：上传音乐后，把文件放入 assets，并把 data-track 改为相对路径。默认不请求、不播放。 -->
+  <audio id="storyAudio" preload="none" loop data-track=""></audio>
+
+  <main>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-world" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="stars"></div>
+        <div class="wind-lines"><i></i><i></i><i></i></div>
+        <div class="hero-love">LOVE</div>
+        <div class="horizon">
+          <span class="person person-left"><i></i></span>
+          <span class="person person-right"><i></i></span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="micro-label">A LETTER CARRIED BY THE EVENING BREEZE</p>
+        <h1 id="hero-title">有幸能在这个世界<br>遇见你</h1>
+        <p class="hero-lead">有些故事不该被一页一页播放。<br>它应该像风，经过你，也把下一段轻轻带来。</p>
+      </div>
+
+      <a class="scroll-cue" href="#letter" aria-label="继续阅读">
+        <span>向下，故事会自己生长</span><i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <article class="paper" id="letter">
+      <svg class="thread-map" viewBox="0 0 1200 4300" preserveAspectRatio="none" aria-hidden="true">
+        <path class="thread-shadow" d="M1050 0 C940 220 1150 390 920 610 C710 810 330 570 210 930 C90 1290 520 1390 490 1710 C455 2080 100 2110 180 2440 C260 2780 970 2510 970 2980 C970 3330 600 3330 660 3670 C720 4010 1020 3920 910 4300" />
+        <path class="thread-line" d="M1050 0 C940 220 1150 390 920 610 C710 810 330 570 210 930 C90 1290 520 1390 490 1710 C455 2080 100 2110 180 2440 C260 2780 970 2510 970 2980 C970 3330 600 3330 660 3670 C720 4010 1020 3920 910 4300" />
+      </svg>
+
+      <section class="opening editorial-grid reveal" aria-labelledby="opening-title">
+        <p class="margin-note">THE FIRST BREEZE<br>18:30</p>
+        <div class="opening-title">
+          <p class="micro-label ink">那一天没有预告</p>
+          <h2 id="opening-title">风先认出了你</h2>
+        </div>
+        <div class="opening-copy prose">
+          <p>它掀起你的衣角，也把街灯一盏一盏吹亮。</p>
+          <p>我站在人群里，第一次希望时间慢一点。可那时的我们只隔着一阵风，各自走向了不同的方向。</p>
+        </div>
+        <p class="opening-quote">后来我才知道，<br>有些相遇不是开始，<br>而是时间提前写下的伏笔。</p>
+      </section>
+
+      <section class="encounter" id="encounter" aria-labelledby="encounter-title">
+        <div class="encounter-copy">
+          <div class="story-beat reveal">
+            <p class="micro-label ink">THE DAYS BETWEEN</p>
+            <h2 id="encounter-title">故事没有立刻开始</h2>
+            <p>四月落成雨，九月亮起灯，十二月下了第一场雪。</p>
           </div>
-          <span class="gate-note"
-            >你可以随时暂停、回看，或自己决定故事的速度</span
-          >
+          <div class="story-beat reveal">
+            <p>我以为那只是普通的一天，<br>却总在傍晚想起那阵风。</p>
+            <em>有些想念，在被说出口以前，已经走了很远。</em>
+          </div>
+          <div class="story-beat reveal">
+            <p class="micro-label ink">THE SECOND HELLO</p>
+            <h2>直到你又一次<br>站进同一束晚霞里</h2>
+            <p>你抬起眼睛，所有错过忽然都有了回声。</p>
+          </div>
+        </div>
+
+        <div class="encounter-sticky" aria-hidden="true">
+          <div class="dusk-card">
+            <div class="dusk-noise"></div>
+            <div class="street-lamps"><i></i><i></i><i></i><i></i></div>
+            <div class="meeting-line"></div>
+            <span class="walker walker-left"><i></i></span>
+            <span class="walker walker-right"><i></i></span>
+            <p>两束微光，终于走进彼此的黄昏</p>
+          </div>
         </div>
       </section>
-      <div class="noise"></div>
-      <header class="site-header">
-        <span class="brand">去见明天 <small>TO MEET TOMORROW</small></span>
-        <div class="header-actions" data-no-nav>
-          <button
-            class="play-toggle"
-            type="button"
-            aria-label="暂停自动播放"
-            aria-pressed="false"
-            disabled
-          >
-            <i></i><span>暂停</span>
-          </button>
-          <button
-            class="sound-toggle"
-            type="button"
-            aria-label="开启声音"
-            aria-pressed="false"
-            disabled
-          >
-            <i></i><span>声音</span>
-          </button>
-        </div>
-      </header>
-      <div class="scene-stack">
-        <section
-          class="scene tone-midnight is-active"
-          data-index="0"
-          aria-hidden="false"
-        >
-          <div class="visual orbit-intro">
-            <div class="planet-glow"></div>
-            <div class="ellipse ellipse-a"><i></i><i></i></div>
-            <div class="ellipse ellipse-b"></div>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>01</span>A STORY ABOUT TOMORROW</p>
-            <h1>我曾经并不期待明天</h1>
-            <div class="copy">
-              <p>日子只是照常抵达，</p>
-              <p>又安静地过去。</p>
-              <p>直到时间把你，</p>
-              <p>放进了我的以后。</p>
-            </div>
-          </div>
-          <span class="chapter-label">序章</span>
-        </section>
-        <section
-          class="scene tone-violet"
-          data-index="1"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual street-meet">
-            <div class="street-lamps"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="street-perspective"></div>
-            <span class="traveler traveler-left"></span
-            ><span class="traveler traveler-right"></span
-            ><b class="time-stamp">18:30</b>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>02</span>18:30 · THE FIRST BREEZE</p>
-            <h1>那天傍晚六点半，风先认出了你</h1>
-            <div class="copy">
-              <p>它掀起你的衣角，</p>
-              <p>也把街灯一盏一盏吹亮。</p>
-              <p>我站在人群里，</p>
-              <p>第一次希望时间慢一点。</p>
-            </div>
-          </div>
-          <span class="chapter-label">相遇</span>
-        </section>
-        <section
-          class="scene tone-rain"
-          data-index="2"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual crossing">
-            <div class="crosswalk">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-            <span class="passing-light"></span
-            ><span class="miss-dot dot-left"></span
-            ><span class="miss-dot dot-right"></span>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>03</span>ONE SECOND APART</p>
-            <h1>可故事，并没有立刻开始</h1>
-            <div class="copy">
-              <p>一束车灯从我们之间穿过。</p>
-              <p>你向左，我向右，</p>
-              <p>谁都没来得及回头。</p>
-            </div>
-          </div>
-          <span class="chapter-label">错过</span>
-        </section>
-        <section
-          class="scene tone-blue"
-          data-index="3"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual timeflow">
-            <div class="date-track">
-              <span>APR</span><span>JUN</span><span>SEP</span><span>DEC</span
-              ><span>MAR</span>
-            </div>
-            <div class="window-reflection"></div>
-            <div class="distant-lights">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-              ><i></i><i></i><i></i>
-            </div>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>04</span>THE DAYS BETWEEN</p>
-            <h1>后来，季节替我们走了很远</h1>
-            <div class="copy">
-              <p>四月落成雨，九月亮起灯，</p>
-              <p>十二月下了第一场雪。</p>
-              <p>我以为那只是普通的一天，</p>
-              <p>却总在傍晚想起那阵风。</p>
-            </div>
-          </div>
-          <span class="chapter-label">错过以后</span>
-        </section>
-        <section
-          class="scene tone-sunset"
-          data-index="4"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual reunion">
-            <div class="memory-ring ring-one"></div>
-            <div class="memory-ring ring-two"></div>
-            <span class="reunion-dot reunion-left"></span
-            ><span class="reunion-dot reunion-right"></span>
-            <div class="reunion-flare"></div>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>05</span>THE SECOND HELLO</p>
-            <h1>直到你又一次，站在同一束晚霞里</h1>
-            <div class="copy">
-              <p>没有预告，</p>
-              <p>也没有谁安排。</p>
-              <p>你抬起眼睛，</p>
-              <p>所有错过忽然都有了回声。</p>
-            </div>
-          </div>
-          <span class="chapter-label">再次遇见</span>
-        </section>
-        <section
-          class="scene tone-peach"
-          data-index="5"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual fragments">
-            <button
-              class="fragment-card c1"
-              type="button"
-              data-no-nav
-              data-detail="看到好看的晚霞，第一个想发给你。"
-              aria-pressed="false"
-            >
-              <small>18:30</small><b>晚风</b>
-            </button>
-            <button
-              class="fragment-card c2"
-              type="button"
-              data-no-nav
-              data-detail="明明已经说过晚安，却又聊到零点以后。"
-              aria-pressed="false"
-            >
-              <small>23:47</small><b>晚安</b>
-            </button>
-            <button
-              class="fragment-card c3"
-              type="button"
-              data-no-nav
-              data-detail="所有顺路，都是提前算好的绕路。"
-              aria-pressed="false"
-            >
-              <small>WEEKEND</small><b>顺路</b>
-            </button>
-            <button
-              class="fragment-card c4"
-              type="button"
-              data-no-nav
-              data-detail="在人群里回头，是因为知道你走在身后。"
-              aria-pressed="false"
-            >
-              <small>AGAIN</small><b>回头</b>
-            </button>
-            <p class="memory-caption" aria-live="polite">
-              轻触四个暗号，看看心动藏在哪里
-            </p>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>06</span>OUR LITTLE CODES</p>
-            <h1>从那以后，日子开始有了暗号</h1>
-            <div class="copy">
-              <p>“顺路”是想多陪你一段，</p>
-              <p>“晚安”是舍不得结束今天。</p>
-              <p>而每一次下意识回头，</p>
-              <p>都是在确认你还在。</p>
-            </div>
-          </div>
-          <span class="chapter-label">靠近</span>
-        </section>
-        <section
-          class="scene tone-hush"
-          data-index="6"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual hesitation">
-            <div class="phone-line"><span>到家了吗？</span><i></i></div>
-            <div class="unsent">未发送</div>
-            <div class="cursor-blink"></div>
-            <button class="message-hold" type="button" data-no-nav>
-              <span>按住，听见没发出的那句</span><i></i>
-            </button>
-            <p class="unsent-reveal" aria-live="polite">其实，我只是很想你。</p>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>07</span>TYPING…</p>
-            <h1>我写过很多句，没有发给你的话</h1>
-            <div class="copy">
-              <p>“到家了吗？”删掉。</p>
-              <p>“今晚的风很好。”也删掉。</p>
-              <p>最后只剩光标一闪一闪，</p>
-              <p>替我承认想念。</p>
-            </div>
-          </div>
-          <span class="chapter-label">犹豫</span>
-        </section>
-        <section
-          class="scene tone-rose"
-          data-index="7"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual answer">
-            <svg viewBox="0 0 1000 600" preserveAspectRatio="none">
-              <path
-                d="M80 450 C220 210 340 490 490 280 S760 160 920 120"
-              ></path></svg
-            ><i style="--n: 0"></i><i style="--n: 1"></i><i style="--n: 2"></i
-            ><i style="--n: 3"></i><i style="--n: 4"></i><i style="--n: 5"></i
-            ><i style="--n: 6"></i><i style="--n: 7"></i><i style="--n: 8"></i>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>08</span>THE LINE BECOMES CLEAR</p>
-            <h1>原来，喜欢从来不是突然发生的</h1>
-            <div class="copy">
-              <p>它是一点一点的偏心，</p>
-              <p>一次一次的例外。</p>
-              <p>等我终于看清，</p>
-              <p>所有微小的瞬间，早已连成了你。</p>
-            </div>
-          </div>
-          <span class="chapter-label">确定心意</span>
-        </section>
-        <section
-          class="scene tone-orbit"
-          data-index="8"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual earth-arc">
-            <div class="earth-curve"></div>
-            <span class="walker-light w-left"></span
-            ><span class="walker-light w-right"></span>
-            <div class="wind-stream s1"></div>
-            <div class="wind-stream s2"></div>
-            <div class="wind-stream s3"></div>
-            <div class="impact-word" aria-hidden="true">
-              <span>L</span><span>O</span><span>V</span><span>E</span>
-            </div>
-            <div class="shard-field" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-              ><i></i><i></i><i></i>
-            </div>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>09</span>THIS TIME, I MOVE</p>
-            <h1>所以这一次，我决定先向你走去</h1>
-            <div class="copy">
-              <p>不再等另一个刚好的黄昏，</p>
-              <p>也不再把答案交给运气。</p>
-              <p>我要亲手，</p>
-              <p>把那一秒没来得及发生的故事接回来。</p>
-            </div>
-          </div>
-          <span class="chapter-label">向你走去</span>
-        </section>
-        <section
-          class="scene tone-gold"
-          data-index="9"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual parallel">
-            <svg viewBox="0 0 1200 700" preserveAspectRatio="none">
-              <path
-                class="parallel-one"
-                d="M120 650 C290 450 330 180 600 315 S910 500 1120 70"
-              ></path>
-              <path
-                class="parallel-two"
-                d="M80 620 C250 420 300 150 570 285 S880 470 1080 40"
-              ></path>
-            </svg>
-            <div class="gold-horizon"></div>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>10</span>YOU WERE COMING TOO</p>
-            <h1>走近以后才发现，你也在向我靠近</h1>
-            <div class="copy">
-              <p>你不是站在原地等我。</p>
-              <p>你也穿过自己的犹豫，</p>
-              <p>走了同样长的一段路。</p>
-              <p>于是从这一刻起，故事里有了“我们”。</p>
-            </div>
-          </div>
-          <span class="chapter-label">选择彼此</span>
-        </section>
-        <section
-          class="scene tone-future"
-          data-index="10"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual future-cards">
-            <button
-              class="future-card tower"
-              type="button"
-              data-no-nav
-              data-detail="风很大，你把我抱得更紧。"
-              aria-pressed="false"
-            >
-              <span>世界尽头</span><b>高塔</b><em>轻触抵达</em>
-            </button>
-            <button
-              class="future-card breeze"
-              type="button"
-              data-no-nav
-              data-detail="下班顺路买菜，把晚饭做得不太完美。"
-              aria-pressed="false"
-            >
-              <span>傍晚六点半</span><b>晚风</b><em>轻触抵达</em>
-            </button>
-            <button
-              class="future-card snow"
-              type="button"
-              data-no-nav
-              data-detail="我们还是会像第一次那样，认真抬头。"
-              aria-pressed="false"
-            >
-              <span>第一场</span><b>雪</b><em>轻触抵达</em>
-            </button>
-            <button
-              class="future-card seaside"
-              type="button"
-              data-no-nav
-              data-detail="把海浪和沉默，一起听完。"
-              aria-pressed="false"
-            >
-              <span>等一次</span><b>天亮</b><em>轻触抵达</em>
-            </button>
-            <p class="future-caption" aria-live="polite">
-              选一张明信片，偷看我们的某个以后
-            </p>
-          </div>
-          <div class="scene-content">
-            <p class="eyebrow"><span>11</span>THE SHAPE OF TOMORROW</p>
-            <h1 class="future-title">
-              <span class="future-title-lead">于是</span>
-              <span class="future-title-main">明天第一次有了具体的样子</span>
-            </h1>
-            <div class="copy">
-              <p>看海、等雪、走过陌生城市，收集很多次日落。</p>
-              <p>买菜、等红灯、争一半被子，再把“晚安”说很多年。</p>
-            </div>
-          </div>
-          <span class="chapter-label">一起前行</span>
-        </section>
-        <section
-          class="scene tone-dawn"
-          data-index="11"
-          aria-hidden="true"
-          inert
-        >
-          <div class="visual finale">
-            <div class="embrace-image"></div>
-            <div class="sunrise"></div>
-            <div class="final-haze"></div>
-          </div>
-          <div class="scene-content final-before">
-            <p class="eyebrow"><span>12</span>ONE LAST THING</p>
-            <h1>最后，我想邀请你去一个地方</h1>
-            <div class="copy">
-              <p>它不在地图上，</p>
-              <p>也不需要很远。</p>
-              <p>只要你愿意，</p>
-              <p>下一秒我们就能出发。</p>
-            </div>
-            <button
-              class="final-hold"
-              type="button"
-              data-no-nav
-              aria-describedby="hold-help"
-            >
-              <span>按住，和我去见明天</span><i></i>
-            </button>
-            <small id="hold-help" class="hold-help">按住约一秒半</small>
-          </div>
-          <div class="scene-content final-after" aria-hidden="true" inert>
-            <p class="eyebrow"><span>∞</span>TO ALL OUR TOMORROWS</p>
-            <h1>我爱你</h1>
-            <div class="copy">
-              <p>不只今晚，</p>
-              <p>不只某一个节日。</p>
-              <p>是从这一刻起，</p>
-              <p>每一个想和你一起醒来的明天。</p>
-            </div>
-            <p class="final-signature">
-              故事没有结束。它只是开始用“我们”继续写。
-            </p>
-            <button class="replay-button" type="button" data-no-nav>
-              再看一次
-            </button>
-          </div>
-          <span class="chapter-label">告白</span>
-        </section>
-      </div>
-      <aside class="progress" aria-label="故事进度">
-        <span class="progress-current">01</span>
-        <div><i style="height: 8.333%"></i></div>
-        <small>12</small>
+
+      <aside class="breath reveal" aria-label="故事中的停顿">
+        <p>LOVE 随风起</p>
+        <span>风没有停，它只是开始有了方向。</span>
       </aside>
-      <nav class="story-controls" aria-label="故事控制" data-no-nav>
-        <button
-          class="previous-scene"
-          type="button"
-          aria-label="上一幕"
-          disabled
-        >
-          <span>←</span>
-        </button>
-        <p><span class="scene-status">自动播放中</span><i></i></p>
-        <button class="next-scene" type="button" aria-label="下一幕" disabled>
-          <span>→</span>
-        </button>
-      </nav>
-      <div class="continue-hint" aria-hidden="true">
-        <span class="continue-kicker">NEXT</span>
-        <b class="continue-index">02</b>
-        <span class="continue-label">相遇</span>
-        <i></i>
+
+      <section class="memories" id="memories" aria-labelledby="memories-title">
+        <header class="section-heading reveal">
+          <p class="micro-label ink">SMALL THINGS, LONG ECHOES</p>
+          <h2 id="memories-title">后来，喜欢藏进了<br>许多不值一提的小事</h2>
+          <p>不是轰轰烈烈的证据。只是回过神时，生活里已经到处都是你。</p>
+        </header>
+
+        <div class="memory-mosaic">
+          <article class="memory memory-wide reveal">
+            <span>傍晚</span>
+            <h3>看到好看的晚霞，<br>第一个想发给你。</h3>
+            <div class="mini-sunset" aria-hidden="true"><i></i></div>
+          </article>
+          <article class="memory memory-tall reveal">
+            <span>顺路</span>
+            <h3>所有顺路，<br>都是提前算好的绕路。</h3>
+            <p>多走十五分钟，换来并肩的一小段路。</p>
+          </article>
+          <article class="memory memory-note reveal">
+            <span>晚安</span>
+            <h3>明明已经说过晚安，<br>又聊到零点以后。</h3>
+          </article>
+          <article class="memory memory-circle reveal">
+            <span>回头</span>
+            <h3>在人群里回头，<br>因为知道你走在身后。</h3>
+            <i aria-hidden="true"></i>
+          </article>
+          <blockquote class="memory-quote reveal">“喜欢不是突然发生的，<br>它是一点一点的偏心，<br>一次一次的例外。”</blockquote>
+        </div>
+      </section>
+
+      <section class="unsent" id="unsent" aria-labelledby="unsent-title">
+        <div class="unsent-intro reveal">
+          <p class="micro-label">TYPING…</p>
+          <h2 id="unsent-title">我写过很多句，<br>没有发给你的话</h2>
+          <p>光标一闪一闪，替我保守一个太明显的秘密。</p>
+        </div>
+
+        <div class="message-drafts" aria-live="polite">
+          <p class="draft"><span>“到家了吗？”</span><i>删掉</i></p>
+          <p class="draft"><span>“今晚的风很好。”</span><i>删掉</i></p>
+          <p class="draft"><span>“今天也很想见你。”</span><i>还是删掉</i></p>
+          <p class="message-truth">其实，我只是很想你。</p>
+          <button class="message-replay" type="button">再看一次犹豫</button>
+        </div>
+      </section>
+
+      <section class="together editorial-grid" aria-labelledby="together-title">
+        <p class="margin-note">NO GRAND GESTURE<br>JUST US</p>
+        <div class="together-title reveal">
+          <p class="micro-label ink">THE LINE BECOMES CLEAR</p>
+          <h2 id="together-title">走近以后才发现<br>你也在向我靠近</h2>
+        </div>
+        <div class="together-copy prose reveal">
+          <p>你也穿过自己的犹豫，走了同样长的一段路。</p>
+          <p>于是故事里第一次有了“我们”。不是谁停在原地等待谁，而是两个人都愿意多走一步。</p>
+        </div>
+        <div class="parallel-lines reveal" aria-hidden="true"><i></i><i></i><b></b></div>
+      </section>
+
+      <section class="future" id="future" aria-labelledby="future-title">
+        <header class="future-heading reveal">
+          <p class="micro-label ink">THE SHAPE OF TOMORROW</p>
+          <h2 id="future-title"><span>于是</span>明天第一次有了具体的样子</h2>
+        </header>
+
+        <div class="future-ribbon" aria-label="关于未来的几幅画面">
+          <article class="future-card coast reveal"><span>去很远的地方</span><h3>看海</h3><p>让海浪替我们，把沉默也说完。</p></article>
+          <article class="future-card snow reveal"><span>等一个冬天</span><h3>看雪</h3><p>还是会像第一次那样，认真抬头。</p></article>
+          <article class="future-card market reveal"><span>也过普通日子</span><h3>买菜</h3><p>晚饭做得不太完美，也刚刚好。</p></article>
+          <article class="future-card light reveal"><span>把一句话说很久</span><h3>晚安</h3><p>不是告别，是约好明天继续见。</p></article>
+        </div>
+
+        <p class="future-footnote reveal">远方很好。一起等红灯、争一半被子、把厨房弄得乱七八糟，也很好。</p>
+      </section>
+    </article>
+
+    <section class="final-scroll" id="tomorrow" aria-labelledby="final-title">
+      <div class="final-stage">
+        <div class="final-image" aria-hidden="true"></div>
+        <div class="final-shade" aria-hidden="true"></div>
+        <div class="final-flash" aria-hidden="true"></div>
+        <div class="final-shards" aria-hidden="true"></div>
+        <div class="final-figures" aria-hidden="true"><i></i><i></i></div>
+
+        <div class="final-before">
+          <p class="micro-label">ONE LAST THING</p>
+          <h2 id="final-title">所以这一次<br>我想先向你走去</h2>
+          <p>不把答案交给运气，<br>也不再等另一个刚好的黄昏。</p>
+        </div>
+
+        <div class="final-after" aria-live="polite">
+          <p class="micro-label">TO ALL OUR TOMORROWS</p>
+          <h2>我爱你</h2>
+          <p>像风吹过五万里，不问归期。<br>不是只在今晚，是每一个想和你一起醒来的明天。</p>
+        </div>
       </div>
-      <div class="sr-only" aria-live="polite"></div>
-    </main>
-    <script src="story.js"></script>
-  </body>
+    </section>
+
+    <section class="afterword" aria-label="故事结尾">
+      <p class="micro-label ink">THE STORY CONTINUES</p>
+      <p class="afterword-main">故事没有结束。<br>它只是开始用“我们”继续写。</p>
+      <div class="afterword-line" aria-hidden="true"><i></i></div>
+      <p class="afterword-sign">七夕快乐，亲爱的你</p>
+      <a href="#top">回到晚风开始的地方 ↑</a>
+    </section>
+  </main>
+
+  <script src="story.js?v=20260823-continuous"></script>
+</body>
 </html>
