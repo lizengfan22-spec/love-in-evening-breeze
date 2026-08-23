@@ -581,11 +581,21 @@ button:focus-visible {
   top: calc(19% + 70px);
 }
 
+.tone-hush .scene-content .copy,
+.tone-hush .phone-line,
+.tone-hush .unsent,
+.tone-hush .cursor-blink {
+  transition:
+    opacity 0.46s ease,
+    transform 0.62s var(--ease-cinema),
+    visibility 0s 0.62s;
+}
+
 .message-hold {
   --hold-progress: 0%;
   position: absolute;
   left: 50%;
-  top: 73%;
+  top: 79%;
   z-index: 4;
   width: min(280px, 72vw);
   transform: translateX(-50%);
@@ -602,6 +612,10 @@ button:focus-visible {
     sans-serif;
   letter-spacing: 0.12em;
   pointer-events: auto;
+  transition:
+    opacity 0.46s ease,
+    transform 0.62s var(--ease-cinema),
+    visibility 0s 0.62s;
 }
 
 .message-hold i {
@@ -617,7 +631,8 @@ button:focus-visible {
 .unsent-reveal {
   position: absolute;
   left: 50%;
-  top: 66%;
+  top: 65%;
+  z-index: 6;
   margin: 0;
   transform: translate(-50%, 9px);
   opacity: 0;
@@ -633,10 +648,33 @@ button:focus-visible {
 .tone-hush.message-revealed .unsent-reveal {
   opacity: 1;
   transform: translate(-50%, 0);
+  transition-delay: 0.52s;
+}
+
+.tone-hush.message-revealed .scene-content .copy {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.tone-hush.message-revealed .phone-line,
+.tone-hush.message-revealed .unsent {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+
+.tone-hush.message-revealed .cursor-blink {
+  visibility: hidden;
+  opacity: 0;
+  transform: scaleY(0.72);
 }
 
 .tone-hush.message-revealed .message-hold {
-  opacity: 0.25;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
 }
 
 /* LOVE collision: the old site's signature, now used once as the climax */

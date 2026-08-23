@@ -117,7 +117,12 @@
       live.textContent = `${chapter}：${heading}`;
     }
 
-    if (current === 6 && !paused) startMessageCycle();
+    if (
+      current === 6 &&
+      !paused &&
+      !scenes[6].classList.contains("message-revealed")
+    )
+      startMessageCycle();
     else stopMessageCycle();
   }
 
@@ -324,7 +329,8 @@
     }
     updateStatus();
     if (!paused) {
-      if (current === 6) startMessageCycle();
+      if (current === 6 && !scenes[6].classList.contains("message-revealed"))
+        startMessageCycle();
       schedule();
     }
   }
@@ -437,8 +443,17 @@
     scenes[6].querySelector(".message-hold"),
     1150,
     () => {
-      scenes[6].classList.add("message-revealed");
-      scenes[6].querySelector(".message-hold").disabled = true;
+      const messageScene = scenes[6];
+      messageScene.classList.add("message-revealed");
+      messageScene.querySelector(".message-hold").disabled = true;
+      messageScene
+        .querySelector(".scene-content .copy")
+        .setAttribute("aria-hidden", "true");
+      messageScene
+        .querySelector(".phone-line")
+        .setAttribute("aria-hidden", "true");
+      messageScene.querySelector(".unsent").setAttribute("aria-hidden", "true");
+      stopMessageCycle();
       live.textContent = "没发出的那句话是：其实，我只是很想你。";
       playMotif(6, 1.05);
       schedule(5200);
@@ -452,6 +467,11 @@
 
     messageScene.classList.remove("message-revealed");
     messageScene.querySelector(".message-hold").disabled = false;
+    messageScene
+      .querySelector(".scene-content .copy")
+      .removeAttribute("aria-hidden");
+    messageScene.querySelector(".phone-line").removeAttribute("aria-hidden");
+    messageScene.querySelector(".unsent").removeAttribute("aria-hidden");
     messageScene.querySelector(".phone-line span").textContent = "到家了吗？";
     resetMessageHold();
 
